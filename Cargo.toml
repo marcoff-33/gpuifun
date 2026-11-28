@@ -1,0 +1,13 @@
+[package]
+name = "gpui-hello"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+gpui = "0.2.2"
+
+# Linux-only workaround: xattr 0.2.3 (pulled in via gpui -> gpui_http_client -> zed-async-tar)
+# references libc::ENOATTR, which recent libc releases no longer define on Linux.
+# Safe to delete this section on Windows/macOS or once gpui ships a fix.
+[patch.crates-io]
+xattr = { path = "patches/xattr" }
