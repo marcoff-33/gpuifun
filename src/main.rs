@@ -1,28 +1,51 @@
 use gpui::{
-    App, Application, Bounds, Context, Entity, SharedString, Window, WindowBounds, WindowOptions, div, http_client::http::header::Entry, prelude::*, px, rgb, size,
+    App, Application, Bounds, Context, Entity, SharedString, Window, WindowBounds, WindowOptions,
+    colors, div, percentage, prelude::*, px, rgb, size,
 };
 
-struct HelloWorld {
+struct Root {
     text: SharedString,
-    counter: Entity<Counter>
+    grid: Entity<Game<WIDTH, HEIGHT>>,
 }
 
-struct Counter {
-    value: i32
+// [width][height] ie: Game.grid[0][0] = top left. [2][2] middle
+const WIDTH: usize = 5;
+const HEIGHT: usize = 5;
+
+struct Game<const WIDTH: usize, const HEIGHT: usize> {
+    grid: [[usize; WIDTH]; HEIGHT],
 }
-
-
-impl Render for Counter {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .size_full()
-            .border_color(rgb(0xcdd6f2))
-            .border(px(2.))
-            .text_color(rgb(0x26F0F1))
-            .child(format!("Counter: {}", self.value)).flex().justify_center().content_center().items_center()
+impl Default for Game<WIDTH, HEIGHT> {
+    fn default() -> Self {
+        Game {
+            grid: [[0; WIDTH]; HEIGHT],
+        }
     }
 }
-impl Render for HelloWorld {
+
+impl Render for Game<WIDTH, HEIGHT> {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .flex()
+            .flex_row()
+            .justify_center()
+            .children(self.grid.iter().enumerate().map(|(x, row)| {
+                div()
+                    .flex()
+                    .flex_col()
+                    .children(row.iter().enumerate().map(|(i, _)| {
+                        div()
+                            .bg(rgb(0x521C0D))
+                            .size(px(40.))
+                            .text_center()
+                            .child(format!("{}{}", i, x))
+                    }))
+            }))
+            .text_color(rgb(0xcdd6f4))
+    }
+}
+
+impl Render for Root {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .flex()
@@ -34,16 +57,11 @@ impl Render for HelloWorld {
             .bg(rgb(0x1e1e2e))
             .text_xl()
             .text_color(rgb(0xcdd6f4))
-            .child(format!("Hellso, {}!", &self.text))
-            .child(self.counter.clone())
             .child(
                 div()
-                    .px_4()
-                    .py_2()
-                    .rounded_md()
-                    .bg(rgb(0x89b4fa))
-                    .text_color(rgb(0x1e1e2e))
-                    .child("GPUI is running"),
+                    .border(px(2.))
+                    .border_color(rgb(0xfffffff))
+                    .child(self.grid.clone()),
             )
     }
 }
@@ -57,9 +75,9 @@ fn main() {
                 ..Default::default()
             },
             |_, cx| {
-                cx.new(|cx| HelloWorld {
+                cx.new(|cx| Root {
                     text: "World".into(),
-                    counter: cx.new(|_| Counter { value: 0 })
+                    grid: cx.new(|cx| Game::default()),
                 })
             },
         )
