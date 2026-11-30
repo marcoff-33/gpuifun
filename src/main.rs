@@ -23,18 +23,7 @@ struct SnakeHead {
     y: usize,
 }
 
-impl SnakeHead {
-    fn get_head_xy<const W: usize, const H: usize>(
-        &self,
-        game: &Game<W, H>,
-    ) -> Option<(usize, usize)> {
-        if game.is_allowed_grid_position(&self) {
-            Some((self.x, self.y))
-        } else {
-            None
-        }
-    }
-}
+impl SnakeHead {}
 
 impl Default for SnakeHead {
     fn default() -> Self {
