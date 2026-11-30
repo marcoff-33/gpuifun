@@ -52,19 +52,13 @@ struct Game<const WIDTH: usize, const HEIGHT: usize> {
 }
 
 impl<const HEIGHT: usize, const WIDTH: usize> Game<WIDTH, HEIGHT> {
-    pub fn is_allowed_grid_position(&self, position: &SnakeHead) -> bool {
-        let x = position.x;
-        let y = position.y;
-        x < WIDTH && y < HEIGHT
-    }
-    fn move_head(&mut self, next_move_xy: (isize, isize), cx: &mut Context<Self>) {
-        let new_x = self.head.x as isize + next_move_xy.0;
-        let new_y = self.head.y as isize + next_move_xy.1;
-        if (0..WIDTH as isize).contains(&new_x) && (0..HEIGHT as isize).contains(&new_y) {
-            self.head.x = new_x as usize;
-            self.head.y = new_y as usize;
-            cx.notify();
-        }
+    fn move_head(&mut self, (next_x, next_y): (isize, isize), cx: &mut Context<Self>) {
+        let new_x = (self.head.x as isize + next_x).rem_euclid(HEIGHT as isize);
+        let new_y = (self.head.y as isize + next_y).rem_euclid(WIDTH as isize);
+
+        self.head.x = new_x as usize;
+        self.head.y = new_y as usize;
+        cx.notify();
     }
     // impl default for game can't make a gpui focus handle bc it requires the app context. this is a default with cx
     fn initialize_new(cx: &mut Context<Self>) -> Self {
@@ -78,7 +72,7 @@ impl<const HEIGHT: usize, const WIDTH: usize> Game<WIDTH, HEIGHT> {
 
 impl Render for Game<WIDTH, HEIGHT> {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut head = (self.head.x, self.head.y);
+        let head = (self.head.x, self.head.y);
         div()
             .track_focus(&self.handle_focus)
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
